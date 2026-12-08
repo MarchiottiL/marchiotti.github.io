@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ladrillera Control</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-alt: #faf8f5;
+      --border: #e5dfd5;
+      --text: #1c1917;
+      --muted: #6b635b;
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-soft: #ffedd5;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 245px;
+      background: #1c1917;
+      color: #f5f5f4;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      background: var(--primary);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-box {
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: #ffedd5;
+      margin-top: 2px;
+    }
+
+    .nav {
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #d6d3d1;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover { background: #292524; color: #fff; }
+    .nav-btn.active {
+      background: #292524;
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid #292524;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 22px 26px;
+      max-width: 1380px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar h2 { font-size: 21px; font-weight: 700; }
+
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-dark { background: #292524; color: #fff; }
+    .btn-dark:hover { background: #44403c; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    /* Compact Kilns Grid for Dashboard */
+    .kilns-compact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .kiln-mini {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kiln-mini.burning {
+      background: #fff7ed;
+      border-color: #fb923c;
+    }
+
+    .kiln-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kiln-mini-name { font-size: 14px; font-weight: 800; }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-burning { background: var(--primary); color: #fff; }
+    .badge-free { background: var(--green-soft); color: var(--green); }
+    .badge-code { background: #e7e5e4; color: #1c1917; font-family: monospace; font-size: 12px; }
+    .badge-2da { background: var(--amber-soft); color: var(--amber); font-family: monospace; font-size: 12px; }
+
+    /* Stock Grid */
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .stock-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      background: var(--surface-alt);
+    }
+
+    .stock-box.segunda {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .stock-num { font-size: 24px; font-weight: 800; margin: 6px 0 4px; }
+    .stock-breakdown { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+    /* Forms */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 12px; font-weight: 700; color: #44403c; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+    }
+
+    .calc-preview {
+      background: #fafaf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .calc-item span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .calc-item strong { display: block; font-size: 17px; margin-top: 3px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 700; color: #44403c; font-size: 12px; }
+    tr:hover td { background: #fcfbf9; }
+
+    /* Logo preview in settings */
+    .logo-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+      border: 2px dashed #d6d3d1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--surface-alt);
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .logo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Views & Toast */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1c1917;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      border-left: 4px solid var(--primary);
+      display: none;
+      z-index: 999;
+    }
+
+    .info-banner {
+      background: var(--primary-soft);
+      border: 1px solid #fdba74;
+      color: #7c2d12;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; flex: 1 1 150px; text-align: center; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA LATERAL -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo-box" id="sidebar-logo-box">LC</div>
+      <div>
+        <h1 id="sidebar-company-name">LADRILLERA CONTROL</h1>
+        <p id="sidebar-company-sub">9 Hornos</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">DASHBOARD</button>
+      <button class="nav-btn" data-view="load-kiln" onclick="switchView('load-kiln')">Cargar Nuevo Horno</button>
+      <button class="nav-btn" data-view="stock-kilns" onclick="switchView('stock-kilns')">Stock</button>
+      <button class="nav-btn" data-view="dispatch" onclick="switchView('dispatch')">Operación</button>
+      <button class="nav-btn" data-view="settings" onclick="switchView('settings')">Configuraciones</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-dark btn-sm btn-block" onclick="exportCSV()">Exportar Excel (CSV)</button>
+      <button class="btn btn-dark btn-sm btn-block" onclick="backupJSON()">Guardar Respaldo</button>
+      <label class="btn btn-dark btn-sm btn-block" style="cursor:pointer; text-align:center; color:#fff;">
+        Restaurar Respaldo
+        <input type="file" accept=".json" style="display:none;" onchange="restoreJSON(event)" />
+      </label>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">DASHBOARD</h2>
+      <div class="quick-actions">
+        <button class="btn btn-primary" onclick="switchView('load-kiln')">+ Cargar Nuevo Horno</button>
+        <button class="btn btn-outline" onclick="switchView('stock-kilns')">Stock</button>
+        <button class="btn btn-outline" onclick="switchView('dispatch')">Operación</button>
+      </div>
+    </div>
+
+    <!-- VISTA 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Estado de Hornos (1 - 9)</div>
+          <span class="badge badge-burning" id="burning-count-badge">0 / 9 CARGADO/QUEMANDO</span>
+        </div>
+        <div class="kilns-compact-grid" id="dashboard-kilns-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Resumen del Mes</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="month-filter" style="margin:0;">Mes:</label>
+            <input type="month" id="month-filter" style="width:155px;" onchange="renderDashboard()" />
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="month-kpis"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cargado (Mes)</th>
+                <th>Buenos / 2da (Mes)</th>
+                <th>Bajas (Mes)</th>
+                <th>Stock Actual</th>
+              </tr>
+            </thead>
+            <tbody id="month-summary-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: CARGAR NUEVO HORNO -->
+    <section id="view-load-kiln" class="view">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Cargar Nuevo Horno</div>
+          </div>
+
+          <form id="form-load-kiln" onsubmit="handleLoadKiln(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="load-kiln-num">Horno Disponible (1 - 9)</label>
+                <select id="load-kiln-num" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="load-code">Producto</label>
+                <select id="load-code" required>
+                  <option value="NC-01">NC-01</option>
+                  <option value="NC-02">NC-02</option>
+                  <option value="NC-01-MEIO">NC-01-MEIO</option>
+                  <option value="NC-02-MEIO">NC-02-MEIO</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="load-qty">Cantidad</label>
+                <input type="number" id="load-qty" min="1" step="1" placeholder="Ej: 12000" required />
+              </div>
+
+              <div class="form-group">
+                <label for="load-date">Fecha</label>
+                <input type="date" id="load-date" required />
+              </div>
+
+              <div class="form-group full">
+                <label for="load-note">Observación</label>
+                <input type="text" id="load-note" placeholder="Opcional" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">Iniciar Quema</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hornos (1 - 9)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Horno</th>
+                  <th>Estado</th>
+                  <th>Carga</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="load-kilns-status-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: STOCK -->
+    <section id="view-stock-kilns" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Stock Disponible</div>
+        </div>
+        <div class="stock-grid" id="stock-cards-grid"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" id="kiln-editor-card">
+          <div class="card-header">
+            <div class="card-title" id="editor-title">Finalizar / Editar Horno</div>
+          </div>
+
+          <div class="form-group">
+            <label for="batch-selector">Hornada</label>
+            <select id="batch-selector" onchange="selectBatchForEdit(this.value)"></select>
+          </div>
+
+          <div id="batch-editor-body"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Carga Manual al Stock</div>
+          </div>
+
+          <form id="form-manual-stock" onsubmit="handleManualStock(event)">
+            <div class="form-group">
+              <label for="manual-code">Producto</label>
+              <select id="manual-code" required>
+                <option value="NC-01">NC-01</option>
+                <option value="NC-02">NC-02</option>
+                <option value="NC-01-MEIO">NC-01-MEIO</option>
+                <option value="NC-02-MEIO">NC-02-MEIO</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="manual-qty">Cantidad</label>
+              <input type="number" id="manual-qty" min="1" step="1" placeholder="Ej: 1500" required />
+            </div>
+
+            <div class="form-group">
+              <label for="manual-date">Fecha</label>
+              <input type="date" id="manual-date" required />
+            </div>
+
+            <div class="form-group">
+              <label for="manual-note">Motivo</label>
+              <input type="text" id="manual-note" placeholder="Ej: Ajuste manual" required />
+            </div>
+
+            <button type="submit" class="btn btn-green btn-block">Sumar al Stock</button>
+          </form>
+
+          <div style="margin-top:16px;">
+            <div class="card-title" style="font-size:14px; margin-bottom:8px;">Ingresos Manuales</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Código</th>
+                    <th>Cant.</th>
+                    <th>Motivo</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="manual-history-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Historial de Hornos</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Horno</th>
+                <th>Estado</th>
+                <th>Entrada</th>
+                <th>Cargado</th>
+                <th>Buenos</th>
+                <th>Segunda</th>
+                <th>Desperdicio</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="batches-history-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: OPERACIÓN -->
+    <section id="view-dispatch" class="view">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Operación</div>
+          </div>
+
+          <form id="form-dispatch" onsubmit="handleDispatch(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="dispatch-code">Producto</label>
+                <select id="dispatch-code" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="dispatch-qty">Cantidad</label>
+                <input type="number" id="dispatch-qty" min="1" step="1" placeholder="Ej: 3000" required />
+              </div>
+
+              <div class="form-group">
+                <label for="dispatch-reason">Motivo</label>
+                <select id="dispatch-reason" required>
+                  <option value="Venta / Despacho">Venta / Despacho</option>
+                  <option value="Rotura en Playa">Rotura en Playa</option>
+                  <option value="Uso Interno">Uso Interno</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="dispatch-date">Fecha</label>
+                <input type="date" id="dispatch-date" required />
+              </div>
+
+              <div class="form-group full">
+                <label for="dispatch-note">Cliente / Detalle</label>
+                <input type="text" id="dispatch-note" placeholder="Opcional" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Registrar Operación</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Stock por Código</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Disponible</th>
+                </tr>
+              </thead>
+              <tbody id="dispatch-stock-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Historial de Operaciones</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Código</th>
+                <th>Cantidad</th>
+                <th>Motivo</th>
+                <th>Detalle</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dispatch-history-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: CONFIGURACIONES -->
+    <section id="view-settings" class="view">
+      <div class="card" style="max-width: 640px;">
+        <div class="card-header">
+          <div class="card-title">Configuraciones de la Empresa</div>
+        </div>
+
+        <form onsubmit="saveCompanySettings(event)">
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+            <div class="logo-preview" id="settings-logo-preview">LC</div>
+            <div style="flex:1;">
+              <label for="settings-logo-input" style="display:block; margin-bottom:6px;">Logo de la Empresa</label>
+              <input type="file" id="settings-logo-input" accept="image/*" onchange="handleLogoUpload(event)" />
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeCompanyLogo()">Quitar Logo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="settings-company-name">Nombre de la Empresa</label>
+            <input type="text" id="settings-company-name" placeholder="Ej: Cerámica San José" required />
+          </div>
+
+          <div class="form-group">
+            <label for="settings-company-sub">Subtítulo (Opcional)</label>
+            <input type="text" id="settings-company-sub" placeholder="Ej: Fábrica de Ladrillos" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Guardar Configuraciones</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ladrillera_control_v4';
+
+    const BASE_CODES = ['NC-01', 'NC-02', 'NC-01-MEIO', 'NC-02-MEIO'];
+    const ALL_CODES = [
+      { code: 'NC-01', isSegunda: false },
+      { code: 'NC-02', isSegunda: false },
+      { code: 'NC-01-MEIO', isSegunda: false },
+      { code: 'NC-02-MEIO', isSegunda: false },
+      { code: 'NC-11', isSegunda: true },
+      { code: 'NC-12', isSegunda: true }
+    ];
+
+    function getSegundaTarget(rawCode) {
+      if (rawCode === 'NC-01' || rawCode === 'NC-01-MEIO') return 'NC-11';
+      if (rawCode === 'NC-02' || rawCode === 'NC-02-MEIO') return 'NC-12';
+      return 'NC-11';
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+    }
+
+    function currentMonthISO() {
+      return todayISO().slice(0, 7);
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('es-AR');
+    }
+
+    let state = loadState();
+    let selectedBatchId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ladrillera_control_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            company: {
+              name: parsed.company?.name || 'LADRILLERA CONTROL',
+              sub: parsed.company?.sub ?? '9 Hornos',
+              logo: parsed.company?.logo || ''
+            },
+            batches: Array.isArray(parsed.batches) ? parsed.batches : [],
+            manualAdjustments: Array.isArray(parsed.manualAdjustments) ? parsed.manualAdjustments : [],
+            dispatches: Array.isArray(parsed.dispatches) ? parsed.dispatches : []
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return {
+        company: { name: 'LADRILLERA CONTROL', sub: '9 Hornos', logo: '' },
+        batches: [],
+        manualAdjustments: [],
+        dispatches: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Error al guardar en el navegador.');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    // Branding / Configuraciones
+    function applyCompanyBranding() {
+      const name = state.company.name || 'LADRILLERA CONTROL';
+      const sub = state.company.sub || '';
+      const logo = state.company.logo || '';
+      const initials = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'LC';
+
+      document.title = name;
+      document.getElementById('sidebar-company-name').textContent = name;
+      document.getElementById('sidebar-company-sub').textContent = sub;
+
+      const sideLogo = document.getElementById('sidebar-logo-box');
+      const prevLogo = document.getElementById('settings-logo-preview');
+
+      if (logo) {
+        sideLogo.innerHTML = `<img src="${logo}" alt="Logo" />`;
+        if (prevLogo) prevLogo.innerHTML = `<img src="${logo}" alt="Logo" />`;
+      } else {
+        sideLogo.textContent = initials;
+        if (prevLogo) prevLogo.textContent = initials;
+      }
+    }
+
+    function renderSettingsView() {
+      document.getElementById('settings-company-name').value = state.company.name || '';
+      document.getElementById('settings-company-sub').value = state.company.sub || '';
+      applyCompanyBranding();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxSide = 220;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSide) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          state.company.logo = canvas.toDataURL('image/png');
+          saveState();
+          applyCompanyBranding();
+          showToast('Logo cargado.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCompanyLogo() {
+      state.company.logo = '';
+      document.getElementById('settings-logo-input').value = '';
+      saveState();
+      applyCompanyBranding();
+      showToast('Logo quitado.');
+    }
+
+    function saveCompanySettings(e) {
+      e.preventDefault();
+      state.company.name = document.getElementById('settings-company-name').value.trim() || 'LADRILLERA CONTROL';
+      state.company.sub = document.getElementById('settings-company-sub').value.trim();
+      saveState();
+      applyCompanyBranding();
+      showToast('Configuraciones guardadas.');
+    }
+
+    // Cálculo centralizado de stock
+    function computeStock() {
+      const stats = {};
+      ALL_CODES.forEach(c => {
+        stats[c.code] = { fromKilns: 0, fromManual: 0, dispatches: 0, available: 0 };
+      });
+
+      state.batches.forEach(b => {
+        if (b.status === 'finished') {
+          if (stats[b.code]) stats[b.code].fromKilns += Number(b.goodQty || 0);
+          const segCode = getSegundaTarget(b.code);
+          if (stats[segCode]) stats[segCode].fromKilns += Number(b.secondQty || 0);
+        }
+      });
+
+      state.manualAdjustments.forEach(m => {
+        if (stats[m.code]) stats[m.code].fromManual += Number(m.qty || 0);
+      });
+
+      state.dispatches.forEach(d => {
+        if (stats[d.code]) stats[d.code].dispatches += Number(d.qty || 0);
+      });
+
+      ALL_CODES.forEach(c => {
+        const s = stats[c.code];
+        s.available = Math.max(0, s.fromKilns + s.fromManual - s.dispatches);
+      });
+
+      return stats;
+    }
+
+    function getActiveBatchByKiln(kilnNum) {
+      return state.batches.find(b => Number(b.kiln) === Number(kilnNum) && b.status === 'burning') || null;
+    }
+
+    // Navegación
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-view') === viewName);
+      });
+
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      const titles = {
+        'dashboard': 'DASHBOARD',
+        'load-kiln': 'Cargar Nuevo Horno',
+        'stock-kilns': 'Stock',
+        'dispatch': 'Operación',
+        'settings': 'Configuraciones'
+      };
+
+      document.getElementById('page-title').textContent = titles[viewName] || 'DASHBOARD';
+      renderAll();
+    }
+
+    function goToFinalizeOrEditBatch(batchId) {
+      selectedBatchId = batchId;
+      switchView('stock-kilns');
+      setTimeout(() => {
+        const card = document.getElementById('kiln-editor-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    // 1. DASHBOARD COMPACTO
+    function renderDashboard() {
+      const grid = document.getElementById('dashboard-kilns-grid');
+      let burningCount = 0;
+      let html = '';
+
+      for (let k = 1; k <= 9; k++) {
+        const active = getActiveBatchByKiln(k);
+        if (active) {
+          burningCount++;
+          html += `
+            <div class="kiln-mini burning">
+              <div class="kiln-mini-top">
+                <span class="kiln-mini-name">Horno ${k}</span>
+                <span class="badge badge-burning">CARGADO/QUEMANDO</span>
+              </div>
+              <div style="font-size:12px; font-weight:700;">${active.code} • ${fmt(active.loadedQty)} u.</div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="kiln-mini">
+              <div class="kiln-mini-top">
+                <span class="kiln-mini-name">Horno ${k}</span>
+                <span class="badge badge-free">Libre</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">No quemando</div>
+            </div>
+          `;
+        }
+      }
+
+      grid.innerHTML = html;
+      document.getElementById('burning-count-badge').textContent = `${burningCount} / 9 CARGADO/QUEMANDO`;
+
+      const monthInput = document.getElementById('month-filter');
+      if (!monthInput.value) monthInput.value = currentMonthISO();
+      const ym = monthInput.value;
+
+      let monthLoaded = 0;
+      let monthGood = 0;
+      let monthSecond = 0;
+      let monthWaste = 0;
+
+      const perCode = {};
+      ALL_CODES.forEach(c => {
+        perCode[c.code] = { loaded: 0, produced: 0, dispatched: 0 };
+      });
+
+      state.batches.forEach(b => {
+        if ((b.loadDate || '').startsWith(ym)) {
+          monthLoaded += Number(b.loadedQty || 0);
+          if (perCode[b.code]) perCode[b.code].loaded += Number(b.loadedQty || 0);
+        }
+        const refDate = b.finishDate || b.loadDate || '';
+        if (b.status === 'finished' && refDate.startsWith(ym)) {
+          const g = Number(b.goodQty || 0);
+          const s = Number(b.secondQty || 0);
+          const w = Math.max(0, Number(b.loadedQty || 0) - g - s);
+          monthGood += g;
+          monthSecond += s;
+          monthWaste += w;
+
+          if (perCode[b.code]) perCode[b.code].produced += g;
+          const segCode = getSegundaTarget(b.code);
+          if (perCode[segCode]) perCode[segCode].produced += s;
+        }
+      });
+
+      state.dispatches.forEach(d => {
+        if ((d.date || '').startsWith(ym)) {
+          if (perCode[d.code]) perCode[d.code].dispatched += Number(d.qty || 0);
+        }
+      });
+
+      document.getElementById('month-kpis').innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Cargado (Mes)</div>
+          <div class="kpi-value">${fmt(monthLoaded)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" style="color:var(--green);">Buenos 1ra (Mes)</div>
+          <div class="kpi-value" style="color:var(--green);">${fmt(monthGood)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" style="color:var(--amber);">Segunda NC-11/12</div>
+          <div class="kpi-value" style="color:var(--amber);">${fmt(monthSecond)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" style="color:var(--red);">Desperdicio (Mes)</div>
+          <div class="kpi-value" style="color:var(--red);">${fmt(monthWaste)}</div>
+        </div>
+      `;
+
+      const stock = computeStock();
+      document.getElementById('month-summary-table').innerHTML = ALL_CODES.map(c => {
+        const p = perCode[c.code];
+        const st = stock[c.code].available;
+        return `
+          <tr>
+            <td><span class="badge ${c.isSegunda ? 'badge-2da' : 'badge-code'}">${c.code}</span></td>
+            <td>${c.isSegunda ? '—' : fmt(p.loaded)}</td>
+            <td><strong>${fmt(p.produced)}</strong></td>
+            <td>${fmt(p.dispatched)}</td>
+            <td><strong style="color:var(--primary);">${fmt(st)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 2. CARGAR NUEVO HORNO
+    function renderLoadKilnView() {
+      const sel = document.getElementById('load-kiln-num');
+      const prevVal = sel.value;
+      let optionsHtml = '';
+      let freeCount = 0;
+
+      for (let k = 1; k <= 9; k++) {
+        if (!getActiveBatchByKiln(k)) {
+          freeCount++;
+          optionsHtml += `<option value="${k}">Horno ${k}</option>`;
+        }
+      }
+
+      if (freeCount === 0) {
+        optionsHtml = `<option value="">Sin hornos disponibles</option>`;
+      }
+
+      sel.innerHTML = optionsHtml;
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+
+      const dateInput = document.getElementById('load-date');
+      if (!dateInput.value) dateInput.value = todayISO();
+
+      let rowsHtml = '';
+      for (let k = 1; k <= 9; k++) {
+        const active = getActiveBatchByKiln(k);
+        if (active) {
+          rowsHtml += `
+            <tr>
+              <td><strong>Horno ${k}</strong></td>
+              <td><span class="badge badge-burning">CARGADO/QUEMANDO</span></td>
+              <td><span class="badge badge-code">${active.code}</span> ${fmt(active.loadedQty)}</td>
+              <td><button class="btn btn-primary btn-sm" onclick="goToFinalizeOrEditBatch('${active.id}')">Finalizar</button></td>
+            </tr>
+          `;
+        } else {
+          rowsHtml += `
+            <tr>
+              <td><strong>Horno ${k}</strong></td>
+              <td><span class="badge badge-free">Libre</span></td>
+              <td style="color:var(--muted);">—</td>
+              <td><button class="btn btn-outline btn-sm" onclick="document.getElementById('load-kiln-num').value='${k}'">Elegir</button></td>
+            </tr>
+          `;
+        }
+      }
+      document.getElementById('load-kilns-status-table').innerHTML = rowsHtml;
+    }
+
+    function handleLoadKiln(e) {
+      e.preventDefault();
+      const kiln = Number(document.getElementById('load-kiln-num').value);
+      const code = document.getElementById('load-code').value;
+      const qty = Number(document.getElementById('load-qty').value);
+      const loadDate = document.getElementById('load-date').value || todayISO();
+      const note = document.getElementById('load-note').value.trim();
+
+      if (!kiln || kiln < 1 || kiln > 9) {
+        showToast('No hay hornos disponibles.');
+        return;
+      }
+      if (getActiveBatchByKiln(kiln)) {
+        showToast(`Horno ${kiln} ocupado.`);
+        return;
+      }
+      if (!BASE_CODES.includes(code) || qty <= 0) {
+        showToast('Datos inválidos.');
+        return;
+      }
+
+      state.batches.unshift({
+        id: 'B-' + Date.now(),
+        kiln,
+        code,
+        loadedQty: qty,
+        status: 'burning',
+        loadDate,
+        finishDate: '',
+        goodQty: 0,
+        secondQty: 0,
+        wasteQty: 0,
+        note
+      });
+
+      saveState();
+      document.getElementById('load-qty').value = '';
+      document.getElementById('load-note').value = '';
+      showToast(`Horno ${kiln} cargado (${code}: ${fmt(qty)}).`);
+      switchView('dashboard');
+    }
+
+    // 3. STOCK Y FINALIZAR / EDITAR HORNOS
+    function renderStockAndKilnsView() {
+      const stock = computeStock();
+
+      document.getElementById('stock-cards-grid').innerHTML = ALL_CODES.map(c => {
+        const s = stock[c.code];
+        return `
+          <div class="stock-box ${c.isSegunda ? 'segunda' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge ${c.isSegunda ? 'badge-2da' : 'badge-code'}">${c.code}</span>
+              <span style="font-size:11px; color:var(--muted);">${c.isSegunda ? '2da' : '1ra'}</span>
+            </div>
+            <div class="stock-num">${fmt(s.available)}</div>
+            <div class="stock-breakdown">
+              Hornos: <strong>${fmt(s.fromKilns)}</strong> | Manual: <strong>${fmt(s.fromManual)}</strong> | Bajas: <strong>${fmt(s.dispatches)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selector = document.getElementById('batch-selector');
+      if (state.batches.length === 0) {
+        selector.innerHTML = `<option value="">Sin hornadas</option>`;
+        document.getElementById('batch-editor-body').innerHTML = `<div class="info-banner">Sin hornadas registradas.</div>`;
+      } else {
+        selector.innerHTML = state.batches.map(b => {
+          const stText = b.status === 'burning' ? 'CARGADO/QUEMANDO' : 'FINALIZADO';
+          return `<option value="${b.id}">Horno ${b.kiln} — ${b.code} (${fmt(b.loadedQty)}) — ${stText} [${b.loadDate}]</option>`;
+        }).join('');
+
+        if (!selectedBatchId || !state.batches.some(b => b.id === selectedBatchId)) {
+          const firstBurning = state.batches.find(b => b.status === 'burning');
+          selectedBatchId = firstBurning ? firstBurning.id : state.batches[0].id;
+        }
+        selector.value = selectedBatchId;
+        renderBatchEditorForm(selectedBatchId);
+      }
+
+      const manualDate = document.getElementById('manual-date');
+      if (!manualDate.value) manualDate.value = todayISO();
+
+      const manualTbody = document.getElementById('manual-history-table');
+      if (state.manualAdjustments.length === 0) {
+        manualTbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Sin registros</td></tr>`;
+      } else {
+        manualTbody.innerHTML = state.manualAdjustments.slice(0, 10).map(m => `
+          <tr>
+            <td>${m.date}</td>
+            <td><span class="badge badge-code">${m.code}</span></td>
+            <td><strong>+${fmt(m.qty)}</strong></td>
+            <td>${escapeHtml(m.note)}</td>
+            <td><button class="btn-danger-outline" onclick="deleteManualAdjustment('${m.id}')">X</button></td>
+          </tr>
+        `).join('');
+      }
+
+      const batchesTbody = document.getElementById('batches-history-table');
+      if (state.batches.length === 0) {
+        batchesTbody.innerHTML = `<tr><td colspan="9" style="color:var(--muted); text-align:center;">Sin registros</td></tr>`;
+      } else {
+        batchesTbody.innerHTML = state.batches.map(b => {
+          const isBurning = b.status === 'burning';
+          const segCode = getSegundaTarget(b.code);
+          return `
+            <tr>
+              <td><strong>Horno ${b.kiln}</strong></td>
+              <td>${isBurning ? '<span class="badge badge-burning">CARGADO/QUEMANDO</span>' : '<span class="badge badge-free">Finalizado</span>'}</td>
+              <td><span class="badge badge-code">${b.code}</span></td>
+              <td>${fmt(b.loadedQty)}</td>
+              <td>${isBurning ? '—' : `<strong style="color:var(--green);">${fmt(b.goodQty)} (${b.code})</strong>`}</td>
+              <td>${isBurning ? '—' : `<strong style="color:var(--amber);">${fmt(b.secondQty)} (${segCode})</strong>`}</td>
+              <td>${isBurning ? '—' : `<span style="color:var(--red);">${fmt(b.wasteQty)}</span>`}</td>
+              <td>${isBurning ? b.loadDate : (b.finishDate || b.loadDate)}</td>
+              <td style="display:flex; gap:6px;">
+                <button class="btn ${isBurning ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="selectBatchForEdit('${b.id}')">
+                  ${isBurning ? 'Finalizar' : 'Editar'}
+                </button>
+                <button class="btn-danger-outline" onclick="deleteBatch('${b.id}')">X</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectBatchForEdit(batchId) {
+      selectedBatchId = batchId;
+      const sel = document.getElementById('batch-selector');
+      if (sel) sel.value = batchId;
+      renderBatchEditorForm(batchId);
+    }
+
+    function renderBatchEditorForm(batchId) {
+      const b = state.batches.find(item => item.id === batchId);
+      const container = document.getElementById('batch-editor-body');
+      if (!b || !container) return;
+
+      const isBurning = b.status === 'burning';
+      const segCode = getSegundaTarget(b.code);
+
+      document.getElementById('editor-title').textContent = isBurning
+        ? `Finalizar Horno ${b.kiln} (${b.code})`
+        : `Editar Horno ${b.kiln} (${b.code})`;
+
+      const defaultGood = isBurning ? b.loadedQty : b.goodQty;
+      const defaultSecond = isBurning ? 0 : b.secondQty;
+      const defaultFinishDate = b.finishDate || todayISO();
+
+      container.innerHTML = `
+        <form onsubmit="saveBatchResults(event, '${b.id}')">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="edit-loaded">Cargado</label>
+              <input type="number" id="edit-loaded" min="1" value="${b.loadedQty}" oninput="updateBatchCalcPreview('${b.code}')" required />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-finish-date">Fecha</label>
+              <input type="date" id="edit-finish-date" value="${defaultFinishDate}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-good">Buenos (${b.code})</label>
+              <input type="number" id="edit-good" min="0" value="${defaultGood}" oninput="updateBatchCalcPreview('${b.code}')" required />
+            </div>
+
+            <div class="form-group">
+              <label for="edit-second">Segunda (${segCode})</label>
+              <input type="number" id="edit-second" min="0" value="${defaultSecond}" oninput="updateBatchCalcPreview('${b.code}')" required />
+            </div>
+          </div>
+
+          <div class="calc-preview">
+            <div class="calc-item">
+              <span>BUENOS (${b.code})</span>
+              <strong id="prev-good" style="color:var(--green);">${fmt(defaultGood)}</strong>
+            </div>
+            <div class="calc-item">
+              <span>SEGUNDA (${segCode})</span>
+              <strong id="prev-second" style="color:var(--amber);">${fmt(defaultSecond)}</strong>
+            </div>
+            <div class="calc-item">
+              <span>DESPERDICIO</span>
+              <strong id="prev-waste" style="color:var(--red);">${fmt(Math.max(0, b.loadedQty - defaultGood - defaultSecond))}</strong>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-note">Observación</label>
+            <input type="text" id="edit-note" value="${escapeHtml(b.note || '')}" placeholder="Opcional" />
+          </div>
+
+          <button type="submit" class="btn ${isBurning ? 'btn-primary' : 'btn-green'} btn-block">
+            ${isBurning ? `FINALIZAR HORNO ${b.kiln}` : 'GUARDAR CAMBIOS'}
+          </button>
+        </form>
+      `;
+
+      updateBatchCalcPreview(b.code);
+    }
+
+    function updateBatchCalcPreview() {
+      const loaded = Number(document.getElementById('edit-loaded')?.value || 0);
+      const good = Number(document.getElementById('edit-good')?.value || 0);
+      const second = Number(document.getElementById('edit-second')?.value || 0);
+      const waste = loaded - good - second;
+
+      const prevGood = document.getElementById('prev-good');
+      const prevSecond = document.getElementById('prev-second');
+      const prevWaste = document.getElementById('prev-waste');
+
+      if (prevGood) prevGood.textContent = fmt(good);
+      if (prevSecond) prevSecond.textContent = fmt(second);
+      if (prevWaste) prevWaste.textContent = waste < 0 ? `-${fmt(Math.abs(waste))}` : fmt(waste);
+    }
+
+    function saveBatchResults(e, batchId) {
+      e.preventDefault();
+      const b = state.batches.find(item => item.id === batchId);
+      if (!b) return;
+
+      const loaded = Number(document.getElementById('edit-loaded').value);
+      const good = Number(document.getElementById('edit-good').value);
+      const second = Number(document.getElementById('edit-second').value);
+      const finishDate = document.getElementById('edit-finish-date').value || todayISO();
+      const note = document.getElementById('edit-note').value.trim();
+
+      if (good < 0 || second < 0 || loaded <= 0) {
+        showToast('Cantidades inválidas.');
+        return;
+      }
+      if (good + second > loaded) {
+        showToast('Buenos + Segunda supera el total cargado.');
+        return;
+      }
+
+      const wasBurning = b.status === 'burning';
+      b.loadedQty = loaded;
+      b.goodQty = good;
+      b.secondQty = second;
+      b.wasteQty = loaded - good - second;
+      b.finishDate = finishDate;
+      b.note = note;
+      b.status = 'finished';
+
+      saveState();
+
+      if (wasBurning) {
+        showToast(`Horno ${b.kiln} finalizado y sumado al stock.`);
+        switchView('dashboard');
+      } else {
+        showToast(`Horno ${b.kiln} actualizado.`);
+        renderAll();
+      }
+    }
+
+    function handleManualStock(e) {
+      e.preventDefault();
+      const code = document.getElementById('manual-code').value;
+      const qty = Number(document.getElementById('manual-qty').value);
+      const date = document.getElementById('manual-date').value || todayISO();
+      const note = document.getElementById('manual-note').value.trim();
+
+      if (!BASE_CODES.includes(code) || qty <= 0) {
+        showToast('Datos inválidos.');
+        return;
+      }
+
+      state.manualAdjustments.unshift({
+        id: 'M-' + Date.now(),
+        code,
+        qty,
+        date,
+        note
+      });
+
+      saveState();
+      document.getElementById('manual-qty').value = '';
+      document.getElementById('manual-note').value = '';
+      showToast(`+${fmt(qty)} ${code} sumado al stock.`);
+      renderAll();
+    }
+
+    function deleteManualAdjustment(id) {
+      if (!confirm('¿Anular este ingreso?')) return;
+      state.manualAdjustments = state.manualAdjustments.filter(m => m.id !== id);
+      saveState();
+      showToast('Ingreso anulado.');
+      renderAll();
+    }
+
+    function deleteBatch(id) {
+      if (!confirm('¿Eliminar esta hornada?')) return;
+      state.batches = state.batches.filter(b => b.id !== id);
+      if (selectedBatchId === id) selectedBatchId = null;
+      saveState();
+      showToast('Hornada eliminada.');
+      renderAll();
+    }
+
+    // 4. OPERACIÓN
+    function renderDispatchView() {
+      const stock = computeStock();
+      const select = document.getElementById('dispatch-code');
+      const prevVal = select.value;
+
+      select.innerHTML = ALL_CODES.map(c => {
+        const avail = stock[c.code].available;
+        return `<option value="${c.code}">${c.code} (Disp: ${fmt(avail)})</option>`;
+      }).join('');
+
+      if (prevVal) select.value = prevVal;
+
+      const dateInput = document.getElementById('dispatch-date');
+      if (!dateInput.value) dateInput.value = todayISO();
+
+      document.getElementById('dispatch-stock-table').innerHTML = ALL_CODES.map(c => `
+        <tr>
+          <td><span class="badge ${c.isSegunda ? 'badge-2da' : 'badge-code'}">${c.code}</span></td>
+          <td><strong>${fmt(stock[c.code].available)}</strong></td>
+        </tr>
+      `).join('');
+
+      const tbody = document.getElementById('dispatch-history-table');
+      if (state.dispatches.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Sin registros</td></tr>`;
+      } else {
+        tbody.innerHTML = state.dispatches.map(d => `
+          <tr>
+            <td>${d.date}</td>
+            <td><span class="badge ${d.code === 'NC-11' || d.code === 'NC-12' ? 'badge-2da' : 'badge-code'}">${d.code}</span></td>
+            <td><strong style="color:var(--red);">-${fmt(d.qty)}</strong></td>
+            <td>${escapeHtml(d.reason)}</td>
+            <td>${escapeHtml(d.note || '—')}</td>
+            <td><button class="btn-danger-outline" onclick="deleteDispatch('${d.id}')">X</button></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function handleDispatch(e) {
+      e.preventDefault();
+      const code = document.getElementById('dispatch-code').value;
+      const qty = Number(document.getElementById('dispatch-qty').value);
+      const reason = document.getElementById('dispatch-reason').value;
+      const date = document.getElementById('dispatch-date').value || todayISO();
+      const note = document.getElementById('dispatch-note').value.trim();
+
+      const stock = computeStock();
+      const available = stock[code]?.available || 0;
+
+      if (qty <= 0 || qty > available) {
+        showToast(`Stock insuficiente (Disp: ${fmt(available)}).`);
+        return;
+      }
+
+      state.dispatches.unshift({
+        id: 'D-' + Date.now(),
+        code,
+        qty,
+        reason,
+        date,
+        note
+      });
+
+      saveState();
+      document.getElementById('dispatch-qty').value = '';
+      document.getElementById('dispatch-note').value = '';
+      showToast(`Operación registrada: -${fmt(qty)} ${code}.`);
+      renderAll();
+    }
+
+    function deleteDispatch(id) {
+      if (!confirm('¿Anular esta operación?')) return;
+      state.dispatches = state.dispatches.filter(d => d.id !== id);
+      saveState();
+      showToast('Operación anulada.');
+      renderAll();
+    }
+
+    // Exportar CSV y Respaldo
+    function exportCSV() {
+      const lines = [
+        ['Tipo', 'Fecha', 'Horno', 'Codigo', 'Cargado', 'Buenos', 'Segunda', 'Codigo_Segunda', 'Desperdicio', 'Baja', 'Detalle']
+      ];
+
+      state.batches.forEach(b => {
+        lines.push([
+          b.status === 'burning' ? 'CARGADO/QUEMANDO' : 'FINALIZADO',
+          b.finishDate || b.loadDate,
+          `Horno ${b.kiln}`,
+          b.code,
+          b.loadedQty,
+          b.goodQty || 0,
+          b.secondQty || 0,
+          getSegundaTarget(b.code),
+          b.wasteQty || 0,
+          0,
+          `"${(b.note || '').replace(/"/g, '""')}"`
+        ]);
+      });
+
+      state.manualAdjustments.forEach(m => {
+        lines.push(['MANUAL', m.date, '-', m.code, 0, m.qty, 0, '-', 0, 0, `"${(m.note || '').replace(/"/g, '""')}"`]);
+      });
+
+      state.dispatches.forEach(d => {
+        lines.push([`OPERACION (${d.reason})`, d.date, '-', d.code, 0, 0, 0, '-', 0, d.qty, `"${(d.note || '').replace(/"/g, '""')}"`]);
+      });
+
+      const csvContent = '\uFEFF' + lines.map(r => r.join(';')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `control_ladrillos_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV descargado.');
+    }
+
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado.');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.batches)) {
+            state = {
+              company: parsed.company || state.company,
+              batches: parsed.batches || [],
+              manualAdjustments: parsed.manualAdjustments || [],
+              dispatches: parsed.dispatches || []
+            };
+            saveState();
+            renderAll();
+            showToast('Respaldo restaurado.');
+          }
+        } catch (err) {
+          showToast('Archivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      applyCompanyBranding();
+      renderDashboard();
+      renderLoadKilnView();
+      renderStockAndKilnsView();
+      renderDispatchView();
+      renderSettingsView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('month-filter').value = currentMonthISO();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
